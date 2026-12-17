@@ -4,6 +4,7 @@ import '@fontsource/teko/600.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
+import { getImage } from 'astro:assets';
 import { vsechnyRecepty, slugReceptu } from '../../lib/recepty';
 
 export async function getStaticPaths() {
@@ -12,6 +13,7 @@ export async function getStaticPaths() {
 }
 const { r } = Astro.props;
 const d = r.data;
+const foto = await getImage({ src: d.foto, width: 1400, height: 560, fit: 'cover', position: 'bottom', format: 'jpg', quality: 82 });
 const url = `recepty.hokejovamama.cz/recepty/${slugReceptu(r)}`;
 const stitky = [
   ['Čas', d.cas],
@@ -40,6 +42,7 @@ const stitky = [
     <div class="pruh"></div>
 
     <div class="obsah" id="obsah">
+      <img src={foto.src} alt="" class="foto" />
       <ul class="stitky">
         {stitky.map(([k, v]) => <li><b>{k}</b>{v}</li>)}
       </ul>
@@ -83,6 +86,7 @@ const stitky = [
   .uvod { margin: 2.5mm 0 0; font-size: calc(10.5pt * var(--s)); color: #dbe8f3; line-height: 1.45; }
   .pruh { height: 2mm; background: var(--blue); }
   .obsah { flex: 1; padding: calc(7mm * var(--s)) 14mm 0; font-size: calc(10.5pt * var(--s)); line-height: 1.5; }
+  .foto { display: block; width: 100%; height: calc(62mm * var(--s)); object-fit: cover; border-radius: 3mm; margin-bottom: calc(5mm * var(--s)); }
   .stitky { list-style: none; margin: 0 0 calc(7mm * var(--s)); padding: 0; display: flex; flex-wrap: wrap; gap: 2.5mm; }
   .stitky li { background: var(--pale); border-radius: 4mm; padding: 1.6mm 3.4mm; font-size: calc(9pt * var(--s)); font-weight: 600; }
   .stitky b { color: var(--blue); font-size: calc(7pt * var(--s)); letter-spacing: .12em; text-transform: uppercase; margin-right: 1.8mm; }
