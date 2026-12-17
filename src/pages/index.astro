@@ -1,0 +1,123 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Stitky from '../components/Stitky.astro';
+import { KATEGORIE } from '../content.config';
+import { vsechnyRecepty, slugReceptu, slugify } from '../lib/recepty';
+
+const recepty = await vsechnyRecepty();
+const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+---
+<Base
+  title="Recepty Hokejové mámy – jídlo pro sportující děti"
+  description="Jednoduché recepty pro rodiny sportujících dětí: svačiny na trénink, hlavní jídla, lehké večeře, luštěniny a polévky. Ke každému receptu PDF ke stažení."
+>
+  <section class="hero">
+    <div class="wrap">
+      <p class="hero__kicker">Podcast Hokejová máma</p>
+      <h1>Recepty pro malé sportovce</h1>
+      <p class="hero__lead">Svačiny do hokejové tašky, jídla po tréninku a večeře, které zvládneš i po zápase. Každý recept si můžeš stáhnout jako PDF.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="filtr card">
+      <label class="hledat">
+        <span class="visually-hidden">Hledej recept podle názvu</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="hledat" type="search" placeholder="Hledej recept…" autocomplete="off" />
+      </label>
+      <div class="kat" role="group" aria-label="Kategorie">
+        <button type="button" class="kat__btn" data-kat="" aria-pressed="true">Vše</button>
+        {KATEGORIE.map((k) => (
+          <button type="button" class="kat__btn" data-kat={slugify(k)} aria-pressed="false">{k}</button>
+        ))}
+      </div>
+    </div>
+
+    <ul class="mrizka" id="mrizka">
+      {recepty.map((r, i) => (
+        <li data-kat={slugify(r.data.kategorie)} data-nazev={norm(r.data.nazev)}>
+          <a class="dlazdice card" href={`/recepty/${slugReceptu(r)}`}>
+            <Picture
+              src={r.data.foto}
+              alt={r.data.foto_popis ?? r.data.nazev}
+              formats={['webp']}
+              fallbackFormat="jpg"
+              widths={[360, 540, 720]}
+              sizes="(max-width: 640px) 100vw, 340px"
+              loading={i < 2 ? 'eager' : 'lazy'}
+              class="dlazdice__img"
+            />
+            <div class="dlazdice__txt">
+              <span class="dlazdice__kat">{r.data.kategorie}</span>
+              <h2>{r.data.nazev}</h2>
+              <Stitky cas={r.data.cas} porce={r.data.porce} kompaktni />
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="prazdno" id="prazdno" hidden>Tady zatím nic není. Zkus jinou kategorii nebo jiné slovo.</p>
+  </div>
+</Base>
+
+<style>
+  .hero { background: var(--navy) url('/brand/led.webp') center/cover; color: #fff; padding: 36px 0 72px; position: relative; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(11 44 61 / .55), rgb(11 44 61 / .85)); }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero__kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8ec5f3; }
+  .hero h1 { font-size: clamp(44px, 11vw, 76px); }
+  .hero__lead { max-width: 56ch; margin: 12px 0 0; color: #e3eef8; }
+
+  .filtr { margin-top: -44px; position: relative; z-index: 2; padding: 14px; display: grid; gap: 12px; }
+  .hledat { display: flex; align-items: center; gap: 8px; background: var(--ice); border-radius: 10px; padding: 0 14px; }
+  .hledat svg { width: 20px; height: 20px; color: var(--mut); flex: none; }
+  .hledat input { flex: 1; min-width: 0; border: 0; background: transparent; font: 500 16px var(--text); color: var(--navy); height: 48px; outline: none; }
+  .kat { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px 2px; }
+  .kat::-webkit-scrollbar { display: none; }
+  .kat__btn { flex: none; height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--sep); background: #fff; color: var(--navy); font: 600 14px var(--text); cursor: pointer; white-space: nowrap; }
+  .kat__btn[aria-pressed='true'] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  .mrizka { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .mrizka li[hidden] { display: none; }
+  .dlazdice { display: block; overflow: hidden; color: inherit; text-decoration: none; height: 100%; transition: transform .15s, box-shadow .15s; }
+  .dlazdice:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgb(11 44 61 / .12); }
+  .dlazdice :global(.dlazdice__img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--pale); }
+  .dlazdice__txt { padding: 14px 16px 18px; display: grid; gap: 8px; }
+  .dlazdice__kat { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+  .dlazdice h2 { font-size: 30px; }
+  .prazdno { text-align: center; color: var(--mut); padding: 32px 0; }
+</style>
+
+<script>
+  const input = document.getElementById('hledat') as HTMLInputElement;
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('.kat__btn')];
+  const items = [...document.querySelectorAll<HTMLLIElement>('#mrizka > li')];
+  const prazdno = document.getElementById('prazdno')!;
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  let kat = new URLSearchParams(location.search).get('kategorie') ?? '';
+
+  function render() {
+    const q = norm(input.value);
+    let n = 0;
+    for (const li of items) {
+      const ok = (!kat || li.dataset.kat === kat) && (!q || li.dataset.nazev!.includes(q));
+      li.hidden = !ok;
+      if (ok) n++;
+    }
+    prazdno.hidden = n > 0;
+    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kat === kat)));
+  }
+  btns.forEach((b) =>
+    b.addEventListener('click', () => {
+      kat = b.dataset.kat ?? '';
+      const url = new URL(location.href);
+      kat ? url.searchParams.set('kategorie', kat) : url.searchParams.delete('kategorie');
+      history.replaceState(null, '', url);
+      render();
+    }),
+  );
+  input.addEventListener('input', render);
+  render();
+</script>

@@ -1,0 +1,32 @@
+---
+interface Props { cas: string; porce: string; bilkoviny?: string; trvanlivost?: string; kompaktni?: boolean }
+const { cas, porce, bilkoviny, trvanlivost, kompaktni = false } = Astro.props;
+const polozky = [
+  { ikona: 'cas', lab: 'Čas', val: cas },
+  { ikona: 'porce', lab: 'Porce', val: porce },
+  ...(!kompaktni && bilkoviny ? [{ ikona: 'bilk', lab: 'Bílkoviny', val: bilkoviny }] : []),
+  ...(!kompaktni && trvanlivost ? [{ ikona: 'led', lab: 'Vydrží', val: trvanlivost }] : []),
+];
+const ikony: Record<string, string> = {
+  cas: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  porce: '<path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M12 7V4M8 8 7 6M16 8l1-2"/>',
+  bilk: '<path d="M6.5 6.5 17.5 17.5"/><path d="M4 9l5-5 2 2-5 5zM13 18l5-5 2 2-5 5z"/>',
+  led: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 10h12M9 6v1M9 13v3"/>',
+};
+---
+<ul class:list={['stitky', { 'stitky--kompakt': kompaktni }]}>
+  {polozky.map((p) => (
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ikony[p.ikona]} />
+      <span><span class="visually-hidden">{p.lab}: </span>{p.val}</span>
+    </li>
+  ))}
+</ul>
+<style>
+  .stitky { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .stitky li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--pale); color: var(--navy); font-size: 14px; font-weight: 600; line-height: 1.2; }
+  .stitky svg { width: 18px; height: 18px; color: var(--blue); flex: none; }
+  .stitky--kompakt { gap: 6px; }
+  .stitky--kompakt li { padding: 4px 10px; font-size: 13px; }
+  .stitky--kompakt svg { width: 16px; height: 16px; }
+</style>

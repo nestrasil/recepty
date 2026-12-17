@@ -1,0 +1,22 @@
+---
+---
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a href="/" class="hdr__brand" aria-label="Recepty Hokejové mámy – úvod">
+      <img src="/brand/HM_logo.svg" alt="Hokejová máma" width="44" height="46" />
+      <span>Recepty <b>Hokejové mámy</b></span>
+    </a>
+    <a class="hdr__web" href="https://www.hokejovamama.cz">hokejovamama.cz</a>
+  </div>
+</header>
+<style>
+  .hdr { background: var(--navy); color: #fff; border-bottom: 4px solid var(--blue); }
+  .hdr__in { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
+  .hdr__brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+  .hdr__brand img { width: 44px; height: auto; }
+  .hdr__brand span { font: 600 26px/1 var(--head); text-transform: uppercase; letter-spacing: .02em; padding-top: 4px; }
+  .hdr__brand b { color: #8ec5f3; font-weight: 600; }
+  .hdr__web { color: #cfe3f7; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .hdr__web:hover { color: #fff; }
+  @media (max-width: 420px) { .hdr__web { display: none; } }
+</style>

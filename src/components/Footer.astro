@@ -1,0 +1,30 @@
+---
+const odkazy = [
+  { nazev: 'Spotify', url: 'https://www.hokejovamama.cz' },
+  { nazev: 'Apple Podcasts', url: 'https://podcasts.apple.com/cz/podcast/hokejov%C3%A1-m%C3%A1ma/id1763899321?l=cs' },
+  { nazev: 'YouTube', url: 'https://www.youtube.com/@hokejovamama' },
+  { nazev: 'Instagram', url: 'https://www.instagram.com/hokejova_mama_podcast/' },
+  { nazev: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61564928737276' },
+];
+---
+<footer class="ftr">
+  <div class="wrap">
+    <img src="/brand/logo-bile.svg" alt="" width="64" height="66" class="ftr__logo" />
+    <p class="ftr__claim">Recepty pro rodiny sportujících dětí od podcastu Hokejová máma.</p>
+    <p class="ftr__lab">Poslouchej a sleduj</p>
+    <ul class="ftr__links">
+      {odkazy.map((o) => <li><a href={o.url} rel="noopener">{o.nazev}</a></li>)}
+    </ul>
+    <p class="ftr__web"><a href="https://www.hokejovamama.cz">www.hokejovamama.cz</a></p>
+  </div>
+</footer>
+<style>
+  .ftr { background: var(--navy); color: #cfe3f7; margin-top: 48px; padding: 32px 0 40px; font-size: 14px; }
+  .ftr__logo { width: 64px; margin-bottom: 12px; }
+  .ftr__claim { margin: 0 0 20px; max-width: 40ch; }
+  .ftr__lab { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8ec5f3; }
+  .ftr__links { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ftr__links a { display: inline-block; padding: 8px 14px; border: 1px solid #2c5570; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 600; }
+  .ftr__links a:hover { background: var(--blue); border-color: var(--blue); }
+  .ftr__web a { color: #fff; font: 600 22px/1 var(--head); letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
+</style>

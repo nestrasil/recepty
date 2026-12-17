@@ -1,0 +1,43 @@
+---
+// Šablona Open Graph obrázku (1200×630). Skript scripts/generuj-pdf.mjs z ní udělá /recepty/<slug>-og.jpg a smaže ji.
+import '@fontsource/teko/600.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import { getImage } from 'astro:assets';
+import { vsechnyRecepty, slugReceptu } from '../../lib/recepty';
+
+export async function getStaticPaths() {
+  const recepty = await vsechnyRecepty();
+  return recepty.map((r) => ({ params: { slug: slugReceptu(r) }, props: { r } }));
+}
+const { r } = Astro.props;
+const d = r.data;
+const foto = await getImage({ src: d.foto, width: 800, height: 630, fit: 'cover', format: 'jpg' });
+---
+<!doctype html>
+<html lang="cs">
+<head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>{d.nazev}</title></head>
+<body>
+  <div class="og">
+    <div class="txt">
+      <img src="/brand/logo-bile.svg" alt="" class="logo" />
+      <p class="kat">{d.kategorie}</p>
+      <h1>{d.nazev}</h1>
+      <p class="meta">{d.cas} · {d.porce}</p>
+      <p class="web">recepty.hokejovamama.cz</p>
+    </div>
+    <img src={foto.src} alt="" class="foto" />
+  </div>
+</body>
+</html>
+<style is:global>
+  html, body { margin: 0; }
+  .og { width: 1200px; height: 630px; display: grid; grid-template-columns: 640px 560px; background: #0b2c3d; color: #fff; font-family: 'Inter', sans-serif; overflow: hidden; border-bottom: 14px solid #228be6; box-sizing: border-box; }
+  .txt { padding: 48px 40px 40px 56px; display: flex; flex-direction: column; }
+  .logo { width: 92px; margin-bottom: auto; }
+  .kat { margin: 24px 0 10px; font-size: 20px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8ec5f3; }
+  h1 { font: 600 70px/.92 'Teko', sans-serif; text-transform: uppercase; margin: 0; }
+  .meta { margin: 18px 0 0; font-size: 22px; font-weight: 600; color: #dbe8f3; }
+  .web { margin: 22px 0 0; font: 600 28px/1 'Teko', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #fff; }
+  .foto { width: 560px; height: 616px; object-fit: cover; }
+</style>

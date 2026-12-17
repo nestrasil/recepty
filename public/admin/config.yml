@@ -1,0 +1,80 @@
+# Administrace Decap CMS: https://recepty.hokejovamama.cz/admin
+# Přihlášení přes GitHub (OAuth zprostředkuje Netlify, viz README).
+backend:
+  name: github
+  repo: nestrasil/recepty-hokejova-mama
+  branch: main
+  commit_messages:
+    create: 'Nový recept: {{slug}}'
+    update: 'Úprava receptu: {{slug}}'
+    delete: 'Smazaný recept: {{slug}}'
+    uploadMedia: 'Fotka: {{path}}'
+    deleteMedia: 'Smazaná fotka: {{path}}'
+
+# Když chceš recepty nejdřív uložit jako koncept a schválit až potom, odkomentuj:
+# publish_mode: editorial_workflow
+
+locale: cs
+site_url: https://recepty.hokejovamama.cz
+display_url: https://recepty.hokejovamama.cz
+logo_url: /brand/logo-modre.svg
+
+# Fotky se ukládají vedle receptů, aby je Astro mohlo zmenšit a převést do WebP.
+media_folder: src/assets/recepty
+public_folder: ../../assets/recepty
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+collections:
+  - name: recepty
+    label: Recepty
+    label_singular: Recept
+    description: Každý recept je jeden soubor. Po uložení se web sám přestaví (asi za 2 minuty).
+    folder: src/content/recepty
+    create: true
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    identifier_field: nazev
+    summary: '{{nazev}} · {{kategorie}}'
+    sortable_fields: ['nazev', 'datum', 'kategorie']
+    preview_path: 'recepty/{{slug}}'
+    view_groups:
+      - { label: Kategorie, field: kategorie }
+    fields:
+      - { label: Název, name: nazev, widget: string }
+      - label: Adresa (slug)
+        name: slug
+        widget: string
+        required: false
+        hint: 'Nech prázdné a vytvoří se z názvu. Jen malá písmena bez diakritiky a pomlčky, např. svestkove-proteinove-muffiny. Po zveřejnění už neměň, jinak přestanou fungovat odkazy v newsletteru.'
+        pattern: ['^[a-z0-9-]*$', 'Jen malá písmena bez diakritiky, čísla a pomlčky']
+      - label: Kategorie
+        name: kategorie
+        widget: select
+        options: ['Svačiny na trénink', 'Hlavní jídla', 'Lehké večeře', 'Luštěniny', 'Polévky']
+      - { label: Krátký úvod, name: uvod, widget: text, hint: 'Jedna až dvě věty. Použije se i jako popis pro Google a sdílení.' }
+      - { label: Fotka, name: foto, widget: image, hint: 'Ideálně na šířku 4:3, aspoň 1200 px. Web ji sám zmenší.' }
+      - { label: Popis fotky, name: foto_popis, widget: string, required: false, hint: 'Pro nevidomé a Google, např. „Muffiny se švestkami na mřížce“.' }
+      - { label: Čas přípravy, name: cas, widget: string, hint: 'Jak se zobrazí, např. „10 min + 20–25 min pečení“.' }
+      - { label: Celkový čas v minutách, name: cas_celkem_min, widget: number, value_type: int, min: 1, required: false, hint: 'Jen číslo, např. 35. Pro Google.' }
+      - { label: Porce, name: porce, widget: string, hint: 'Např. „12 kusů“ nebo „4 porce“.' }
+      - { label: Bílkoviny, name: bilkoviny, widget: string, required: false, hint: 'Např. „cca 10 g na kus“.' }
+      - { label: Vydrží v lednici, name: trvanlivost, widget: string, required: false, hint: 'Např. „3–4 dny v lednici“.' }
+      - label: Suroviny
+        name: suroviny
+        widget: list
+        label_singular: surovinu
+        field: { label: Surovina, name: surovina, widget: string }
+      - label: Postup
+        name: postup
+        widget: list
+        label_singular: krok
+        hint: 'Každý krok zvlášť, čísla se doplní samy.'
+        field: { label: Krok, name: krok, widget: text }
+      - { label: Tip na závěr, name: tip, widget: text, required: false }
+      - { label: Datum přidání, name: datum, widget: datetime, format: 'YYYY-MM-DD', date_format: 'D. M. YYYY', time_format: false, picker_utc: true }
+      - { label: Skrýt z webu (koncept), name: koncept, widget: boolean, default: false, required: false }

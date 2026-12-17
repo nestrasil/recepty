@@ -1,0 +1,103 @@
+---
+// Tisková šablona pro PDF. Po buildu ji skript scripts/generuj-pdf.mjs převede na /recepty/<slug>.pdf a smaže.
+import '@fontsource/teko/600.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import { vsechnyRecepty, slugReceptu } from '../../lib/recepty';
+
+export async function getStaticPaths() {
+  const recepty = await vsechnyRecepty();
+  return recepty.map((r) => ({ params: { slug: slugReceptu(r) }, props: { r } }));
+}
+const { r } = Astro.props;
+const d = r.data;
+const url = `recepty.hokejovamama.cz/recepty/${slugReceptu(r)}`;
+const stitky = [
+  ['Čas', d.cas],
+  ['Porce', d.porce],
+  ['Bílkoviny', d.bilkoviny],
+  ['Vydrží', d.trvanlivost],
+].filter(([, v]) => v);
+---
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex" />
+  <title>{d.nazev}</title>
+</head>
+<body>
+  <div class="strana">
+    <header class="hlava">
+      <img src="/brand/logo-bile.svg" alt="Hokejová máma" class="logo" />
+      <div>
+        <p class="kat">{d.kategorie}</p>
+        <h1>{d.nazev}</h1>
+        <p class="uvod">{d.uvod}</p>
+      </div>
+    </header>
+    <div class="pruh"></div>
+
+    <div class="obsah" id="obsah">
+      <ul class="stitky">
+        {stitky.map(([k, v]) => <li><b>{k}</b>{v}</li>)}
+      </ul>
+      <div class="sloupce">
+        <section class="suroviny">
+          <h2>Suroviny</h2>
+          <ul>{d.suroviny.map((s) => <li>{s}</li>)}</ul>
+        </section>
+        <section class="postup">
+          <h2>Postup</h2>
+          <ol>{d.postup.map((k) => <li>{k}</li>)}</ol>
+        </section>
+      </div>
+      {d.tip && (
+        <aside class="tip">
+          <b>Tip Hokejové mámy</b>
+          <p>{d.tip}</p>
+        </aside>
+      )}
+    </div>
+
+    <footer class="pata">
+      <span class="pata__web">www.hokejovamama.cz</span>
+      <span class="pata__url">Recept online: {url}</span>
+    </footer>
+  </div>
+</body>
+</html>
+<style is:global>
+  @page { size: A4; margin: 0; }
+  :root { --s: 1; --navy: #0b2c3d; --blue: #228be6; --red: #bb110a; --mut: #4b6170; --sep: #d5dee8; --pale: #e7f1fb; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Inter', Arial, sans-serif; color: var(--navy); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2 { font-family: 'Teko', sans-serif; font-weight: 600; text-transform: uppercase; margin: 0; line-height: .92; }
+  .strana { width: 210mm; height: 297mm; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .hlava { background: var(--navy); color: #fff; padding: 12mm 14mm 9mm; display: grid; grid-template-columns: 30mm 1fr; gap: 8mm; align-items: center; }
+  .logo { width: 30mm; display: block; }
+  .kat { margin: 0 0 2mm; font-size: 8pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8ec5f3; }
+  .hlava h1 { font-size: calc(34pt * var(--s)); }
+  .uvod { margin: 2.5mm 0 0; font-size: calc(10.5pt * var(--s)); color: #dbe8f3; line-height: 1.45; }
+  .pruh { height: 2mm; background: var(--blue); }
+  .obsah { flex: 1; padding: calc(7mm * var(--s)) 14mm 0; font-size: calc(10.5pt * var(--s)); line-height: 1.5; }
+  .stitky { list-style: none; margin: 0 0 calc(7mm * var(--s)); padding: 0; display: flex; flex-wrap: wrap; gap: 2.5mm; }
+  .stitky li { background: var(--pale); border-radius: 4mm; padding: 1.6mm 3.4mm; font-size: calc(9pt * var(--s)); font-weight: 600; }
+  .stitky b { color: var(--blue); font-size: calc(7pt * var(--s)); letter-spacing: .12em; text-transform: uppercase; margin-right: 1.8mm; }
+  .sloupce { display: grid; grid-template-columns: 38fr 62fr; gap: 9mm; }
+  .obsah h2 { font-size: calc(21pt * var(--s)); color: var(--navy); border-bottom: .6mm solid var(--navy); padding-bottom: 1mm; margin-bottom: calc(3mm * var(--s)); }
+  .suroviny ul { list-style: none; margin: 0; padding: 0; }
+  .suroviny li { position: relative; padding: calc(1.5mm * var(--s)) 0 calc(1.5mm * var(--s)) 6.5mm; border-bottom: .25mm solid var(--sep); }
+  .suroviny li::before { content: ''; position: absolute; left: 0; top: calc(2.4mm * var(--s) + .2em); width: 3.2mm; height: 3.2mm; border: .45mm solid var(--blue); border-radius: .8mm; }
+  .postup ol { list-style: none; counter-reset: k; margin: 0; padding: 0; }
+  .postup li { counter-increment: k; position: relative; padding-left: 10mm; margin-bottom: calc(3.2mm * var(--s)); }
+  .postup li::before { content: counter(k); position: absolute; left: 0; top: 0; width: 6.6mm; height: 6.6mm; border-radius: 50%; background: var(--navy); color: #fff; font: 600 13pt/6.6mm 'Teko', sans-serif; text-align: center; padding-top: .5mm; }
+  .tip { margin-top: calc(6mm * var(--s)); background: #fbedec; border-left: 1.6mm solid var(--red); padding: calc(3.5mm * var(--s)) 5mm; break-inside: avoid; }
+  .tip b { font: 600 calc(15pt * var(--s))/1 'Teko', sans-serif; text-transform: uppercase; color: var(--red); letter-spacing: .02em; }
+  .tip p { margin: 1.2mm 0 0; }
+  .pata { flex: none; margin: 0 14mm; padding: 4.5mm 0 9mm; border-top: .5mm solid var(--navy); display: flex; justify-content: space-between; align-items: baseline; }
+  .pata__web { font: 600 15pt/1 'Teko', sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .pata__url { font-size: 7.6pt; color: var(--mut); }
+</style>
