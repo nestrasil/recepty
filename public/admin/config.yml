@@ -2,7 +2,7 @@
 # Přihlášení přes GitHub (OAuth zprostředkuje Netlify, viz README).
 backend:
   name: github
-  repo: nestrasil/recepty-hokejova-mama
+  repo: nestrasil/recepty
   branch: main
   commit_messages:
     create: 'Nový recept: {{slug}}'

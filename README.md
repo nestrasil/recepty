@@ -52,7 +52,7 @@ npm run preview                    # náhled hotového buildu
 ## Nasazení na Netlify
 
 1. Přihlas se na [app.netlify.com](https://app.netlify.com) přes GitHub.
-2. **Add new site → Import an existing project → GitHub** a vyber repozitář `nestrasil/recepty-hokejova-mama`.
+2. **Add new site → Import an existing project → GitHub** a vyber repozitář `nestrasil/recepty`.
 3. Nastavení se načte samo ze souboru `netlify.toml` (build `npx playwright install chromium && npm run build`, složka `dist`). Klikni na **Deploy**.
 4. Po pár minutách běží web na adrese typu `recepty-hokejova-mama.netlify.app`. V **Site configuration → Change site name** si ji můžeš přejmenovat.
 
