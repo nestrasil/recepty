@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 }
 const { r } = Astro.props;
 const d = r.data;
-const foto = await getImage({ src: d.foto, width: 800, height: 630, fit: 'cover', format: 'jpg' });
+const foto = await getImage({ src: d.foto, width: 800, height: 630, fit: 'cover', position: 'bottom', format: 'jpg' });
 ---
 <!doctype html>
 <html lang="cs">

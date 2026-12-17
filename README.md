@@ -16,7 +16,7 @@ Web běží na adrese **recepty.hokejovamama.cz**.
 3. Vyplň formulář:
    - **Název** – např. „Čočková polévka s mrkví“.
    - **Adresa (slug)** – nech prázdné, vytvoří se z názvu (`cockova-polevka-s-mrkvi`). Po zveřejnění ji už neměň, jinak přestanou fungovat odkazy v newsletteru.
-   - **Kategorie**, **Krátký úvod**, **Fotka** (na šířku, ideálně 4 : 3, aspoň 1200 px).
+   - **Kategorie**, **Krátký úvod**, **Fotka** (na šířku, ideálně 3 : 2, aspoň 1200 px).
    - **Čas přípravy** (jak se zobrazí), **Celkový čas v minutách** (jen číslo, pro Google), **Porce**, **Bílkoviny**, **Vydrží v lednici**.
    - **Suroviny** – každou zvlášť přes „Přidat surovinu“.
    - **Postup** – každý krok zvlášť, čísla se doplní samy.
